@@ -73,12 +73,12 @@ export function MobileNav({ open, onClose, theme = "dark" }: MobileNavProps) {
         style={{ transform: open ? "translateX(0)" : "translateX(100%)" }}
       >
         <div className="mb-4 flex items-center justify-between">
-          <Link href="/" onClick={onClose} className="relative block h-6 w-[137px]" aria-label="Paistudio home">
+          <Link href="/" onClick={onClose} className="relative block h-[32px] w-[157px]" aria-label="Paistudio home">
             <Image
               src={isLight ? "/logos/paistudio-logo-dark.svg" : "/logos/paistudio-logo-light.svg"}
               alt="paistudio"
               fill
-              sizes="137px"
+              sizes="157px"
               className="object-contain"
             />
           </Link>

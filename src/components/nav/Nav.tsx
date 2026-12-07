@@ -121,7 +121,7 @@ export function Nav({ theme = "dark", chromeVariant = "v1" }: NavProps) {
   return (
     <nav className="fixed top-0 right-0 left-0 z-40 h-20 max-[560px]:h-[68px]">
       <div className="pai-container relative mx-auto flex h-full w-full max-w-[1900px] items-center justify-between px-10 max-[900px]:px-6 max-[560px]:px-4">
-        <Link href="/" className="relative block h-6 w-[137px] shrink-0" aria-label="Paistudio home">
+        <Link href="/" className="relative block h-[32px] w-[157px] shrink-0" aria-label="Paistudio home">
           <Image
             src="/logos/paistudio-logo-dark.svg"
             alt="paistudio"

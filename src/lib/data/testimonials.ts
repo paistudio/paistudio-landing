@@ -3,9 +3,9 @@ import type { Testimonial } from "@/types/content";
 export const TESTIMONIALS: Testimonial[] = [
   {
     quote:
-      "They ship fast without the chaos. Predictable scope, clean builds, and zero lock-in when we scaled to a dev team.",
-    name: "Marcus Okafor",
-    role: "CEO, LinkGenius",
+      "Paistudio built the first version of my platform and was a pleasure to work with throughout. He executed what I asked clearly and reliably, communicated well, and was easy to collaborate with. Happy to recommend him. Thanks for getting us off the ground",
+    name: "Richie Farmbrough",
+    role: "Founder, WWAAVE",
   },
   {
     quote:
