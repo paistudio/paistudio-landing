@@ -24,11 +24,10 @@ export function ProgressRail() {
             className="flex cursor-pointer items-center gap-2.5 p-1"
           >
             <span
-              className="block rounded-full transition-all duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="block h-[2px] w-[7px] origin-left rounded-full transition-[transform,background-color] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
-                width: on ? 22 : 7,
-                height: 7,
-                background: on ? "#ffffff" : "rgba(255,255,255,0.32)",
+                transform: `scaleX(${on ? 4 : 1})`,
+                background: on ? "var(--color-paper)" : "rgba(255,255,255,0.32)",
               }}
             />
           </button>

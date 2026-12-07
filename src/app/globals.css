@@ -17,7 +17,43 @@ body {
 
 ::selection {
   background: var(--color-brand);
-  color: #08150e;
+  color: var(--color-selection-text);
+}
+
+/* ---------- global interactive-state baseline ----------
+   A site-wide floor for every link/button/control so each one has a focus
+   ring, a pressed state and a disabled look, even where a component's own
+   Tailwind classes don't set one explicitly. */
+a,
+button,
+[role="button"] {
+  outline-offset: 2px;
+}
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+button:not(:disabled):active,
+a:active,
+[role="button"]:active {
+  transform: scale(0.98);
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  a:active,
+  [role="button"]:active {
+    transform: none;
+  }
 }
 
 /* ---------- reveal / text-in stagger ---------- */

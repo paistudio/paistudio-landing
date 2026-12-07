@@ -4,7 +4,6 @@ import { FixedBackground } from "@/components/FixedBackground";
 import { FooterUncover } from "@/components/FooterUncover";
 import { Hero } from "@/components/Hero";
 import { Nav } from "@/components/nav/Nav";
-import { Pricing } from "@/components/Pricing";
 import { ProgressRail } from "@/components/ProgressRail";
 import { Testimonials } from "@/components/Testimonials";
 import { WorkGallery } from "@/components/WorkGallery";
@@ -24,7 +23,8 @@ export default function Home() {
         <WorkGallery bgHex="#09162f" />
         <CtaSection />
         <Testimonials />
-        <Pricing />
+        {/* Pricing section hidden on request — component/route untouched,
+            just not rendered here for now. */}
         <FooterUncover>
           <FinalCtaFooter />
         </FooterUncover>

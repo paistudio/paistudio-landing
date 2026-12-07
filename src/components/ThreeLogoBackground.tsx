@@ -145,7 +145,10 @@ export function ThreeLogoBackground({ logoMode }: ThreeLogoBackgroundProps) {
     const mesh = new THREE.Mesh(geo, mat);
 
     const fresnelMat = new THREE.ShaderMaterial({
-      uniforms: { glowColor: { value: new THREE.Color(0x8a8a8a) }, intensity: { value: 0.16 } },
+      // Brand blue (--color-brand) rather than neutral grey — ties the mark's
+      // glow to the rest of the site's accent color instead of reading as a
+      // generic desaturated "ghost logo" effect.
+      uniforms: { glowColor: { value: new THREE.Color(0x1e90ff) }, intensity: { value: 0.16 } },
       vertexShader:
         "varying float vF; void main(){ vec3 vn=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vec3 vd=normalize(-mv.xyz); vF=pow(1.0-abs(dot(vn,vd)),2.7); gl_Position=projectionMatrix*mv; }",
       fragmentShader:
@@ -168,7 +171,7 @@ export function ThreeLogoBackground({ logoMode }: ThreeLogoBackgroundProps) {
     const key = new THREE.DirectionalLight(0xffffff, 0.26);
     key.position.set(2, 14, 10);
     scene.add(key);
-    const rimLight = new THREE.DirectionalLight(0x8c8c8c, 0.18);
+    const rimLight = new THREE.DirectionalLight(0x5e8fc0, 0.18);
     rimLight.position.set(-6, 4, -10);
     scene.add(rimLight);
     const fillLight = new THREE.DirectionalLight(0x4a4a4a, 0.12);
@@ -183,6 +186,19 @@ export function ThreeLogoBackground({ logoMode }: ThreeLogoBackgroundProps) {
     const cur = { fres: 0.95 };
     const lp = { x: 1.5, y: 5.0 };
     const baseY = 5.0;
+
+    // Subtle pointer-follow parallax — the mark was purely time-driven
+    // (rotation/position only ever a function of elapsed time), which reads
+    // as a static ambient loop rather than something actually in the scene.
+    // `pointer` is the raw normalized cursor position (-1..1), `pointerLerp`
+    // eases toward it each frame so the tilt feels weighted, not twitchy.
+    const pointer = { x: 0, y: 0 };
+    const pointerLerp = { x: 0, y: 0 };
+    const onPointerMove = (e: PointerEvent) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    if (!reduce) window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     const resize = () => {
       W = host.clientWidth;
@@ -207,22 +223,24 @@ export function ThreeLogoBackground({ logoMode }: ThreeLogoBackgroundProps) {
       group.position.x = lp.x;
 
       if (!reduce) {
-        group.rotation.y = t * 0.1;
+        pointerLerp.x += (pointer.x - pointerLerp.x) * 0.05;
+        pointerLerp.y += (pointer.y - pointerLerp.y) * 0.05;
+        group.rotation.y = t * 0.1 + pointerLerp.x * 0.15;
         group.rotation.z = Math.sin(t * 0.07) * 0.12;
-        group.rotation.x = -0.04 + Math.sin(t * 0.05) * 0.1;
+        group.rotation.x = -0.04 + Math.sin(t * 0.05) * 0.1 - pointerLerp.y * 0.08;
         group.position.y = lp.y + Math.sin(t * 0.1) * 0.5;
       } else {
         group.rotation.set(-0.05, 0.5, 0);
         group.position.y = lp.y;
       }
 
-      // Synced pulse originally driven by two CSS light-beam sweeps (13s/17s cycles). The beam elements
-      // themselves aren't in the shipped markup, but this pulse still visibly animates the logo's glow.
-      const beamPulse1 = reduce ? 0 : Math.max(0, 1 - Math.abs(((t % 13) / 13) - 0.5) * 9);
-      const beamPulse2 = reduce ? 0 : Math.max(0, 1 - Math.abs(((t % 17) / 17) - 0.5) * 9);
-      const beamGlow = Math.min(1, beamPulse1 * 0.8 + beamPulse2 * 0.55);
-      fresnelMat.uniforms.intensity.value = cur.fres + beamGlow * 0.9;
-      rimLight.intensity = 0.55 + beamGlow * 1.4;
+      // Slow single-sine "breathing" glow — replaces a prior two-beam pulse
+      // (13s/17s cycles) that was meant to sync with CSS light-beam sweeps
+      // that were never actually shipped in the markup, so it animated
+      // against nothing. This is just an honest, standalone pulse.
+      const breathe = reduce ? 0 : Math.sin(t * ((Math.PI * 2) / 9)) * 0.5 + 0.5;
+      fresnelMat.uniforms.intensity.value = cur.fres + breathe * 0.5;
+      rimLight.intensity = 0.55 + breathe * 0.8;
 
       const baseS = baseScaleCurrent || baseScale;
       group.scale.setScalar(baseS);
@@ -278,6 +296,7 @@ export function ThreeLogoBackground({ logoMode }: ThreeLogoBackgroundProps) {
       io?.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
 
       geo.dispose();
       mat.dispose();

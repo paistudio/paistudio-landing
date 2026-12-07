@@ -1,36 +1,60 @@
 "use client";
 
-import Image from "next/image";
 import { revealStyle, useReduceMotion, useScrollDriver } from "@/lib/scroll/useScrollDriver";
-import { Marquee } from "./Marquee";
 
-const TOOLS = [
-  { src: "/brand/bubble-icon.svg", alt: "Bubble", width: 131, height: 30 },
-  { src: "/brand/airtable-icon.svg", alt: "Airtable", width: 147, height: 32 },
-  { src: "/brand/softr-icon.svg", alt: "Softr", width: 109, height: 33 },
-  { src: "/brand/n8n-icon.svg", alt: "n8n", width: 141, height: 38 },
-  { src: "/brand/lovable-icon.svg", alt: "Lovable", width: 160, height: 29 },
-  { src: "/brand/claude-icon.svg", alt: "Claude AI", width: 133, height: 29 },
-];
+// Minimal line icons, one per feature row — stroke-only so they sit quietly
+// next to the number rather than competing with it; viewBox/stroke-width
+// match the rest of the site's hand-drawn icon set (see FinalCtaFooter's
+// social icons).
+const FEATURE_ICONS: Record<string, React.ReactNode> = {
+  depth: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3L21 8L12 13L3 8L12 3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M3 12L12 17L21 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 16L12 21L21 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  talk: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 5.5h16v11H9.5L5 20v-3.5H4v-11Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path d="M8 10h8M8 13h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  ),
+  ship: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M13 3 5 13h5l-1 8 8-10h-5l1-8Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+};
 
-const CARDS = [
+const FEATURES = [
   {
     id: "ctaCard0",
+    icon: "depth",
     title: "Team depth, founder price",
     body: "Design, development, AI, and automation in one team — no agency markup, no juggling contractors.",
-    tinted: true,
   },
   {
     id: "ctaCard1",
+    icon: "talk",
     title: "You talk to the builders",
     body: "No middlemen. The person you brief is the person building — faster decisions, better product.",
-    tinted: false,
   },
   {
     id: "ctaCard2",
+    icon: "ship",
     title: "Ships in weeks, not months",
     body: "No bloated process or 20-page proposals. We scope, design, and ship. You're live while others are still in discovery.",
-    tinted: true,
   },
 ];
 
@@ -42,82 +66,48 @@ export function CtaSection() {
     <section
       ref={setCtaSectionEl}
       className="relative flex flex-col items-start justify-center pt-[60vh] pb-[140px] text-left"
-      style={{ background: "linear-gradient(180deg, #1A1F2800, #1A1F2800, #091C26CC, #13366B, #1E90FF)" }}
+      style={{
+        background:
+          "linear-gradient(180deg, transparent, transparent, color-mix(in srgb, var(--color-midnight) 80%, transparent), var(--color-navy-deep), var(--color-brand))",
+      }}
     >
       <div
         className="pointer-events-none absolute -bottom-[10%] -left-[8%] z-0 h-[90%] w-[70%] blur-[24px]"
         style={{ background: "radial-gradient(50% 50% at 42% 58%, rgba(74,150,215,0.22), transparent 70%)" }}
       />
 
-      <div className="relative z-1 mx-auto flex w-full max-w-[1240px] flex-col items-start px-10">
-        <div className="mb-[18px] flex items-center gap-1.5">
-          <svg width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true" className="shrink-0">
-            <path
-              d="M2 8L8 2M8 2H3M8 2V7"
-              stroke="rgba(255,255,255,0.6)"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="text-[12px] font-medium tracking-[0.1em] text-white/60 uppercase">Why Paistudio</span>
-        </div>
-
-        <h2
-          data-reveal="1"
-          data-reveal-id="ctaHeadline"
-          className="m-0 max-w-[760px] text-[64px] leading-[1.04] font-medium tracking-[-0.56px] text-white text-balance"
-          style={revealStyle(revealed, "ctaHeadline", reduceMotion)}
-        >
-          We are a focused product team between a freelancer and an agency built for founders with a real idea to
-          ship.
-        </h2>
-
-        <div className="pai-cta-grid mt-[72px] grid w-full grid-cols-3 gap-6 max-[900px]:grid-cols-2 max-[560px]:grid-cols-1">
-          {CARDS.map((card) => (
-            <div
-              key={card.id}
-              data-reveal="1"
-              data-reveal-id={card.id}
-              className="flex flex-col rounded-[32px] border border-white/10 p-[30px_28px]"
-              style={{
-                background: card.tinted ? "rgba(255,255,255,0.04)" : "#FFFFFF0A",
-                ...revealStyle(revealed, card.id, reduceMotion),
-              }}
-            >
-              <h3 className="m-0 mb-3 text-[18px] leading-[1.3] font-medium text-white text-balance">{card.title}</h3>
-              <p className="m-0 text-[14px] leading-[1.6] text-white/75">{card.body}</p>
-            </div>
-          ))}
-        </div>
-
-        <div
-          data-reveal="1"
-          data-reveal-id="ctaTools"
-          className="mt-20 flex w-full flex-col items-center gap-8"
-          style={revealStyle(revealed, "ctaTools", reduceMotion)}
-        >
-          <span className="text-[12px] font-medium tracking-[0.1em] text-white/66">TOOLS WE SPECIALIZE AT</span>
-          <div
-            className="relative w-full overflow-hidden"
-            style={{
-              maskImage: "linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%)",
-              WebkitMaskImage: "linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%)",
-            }}
+      <div className="relative z-1 mx-auto w-full max-w-[1240px] px-10">
+        <div className="pai-cta-split grid grid-cols-[0.85fr_1.15fr] gap-20 max-[900px]:grid-cols-1 max-[900px]:gap-12">
+          <h2
+            data-reveal="1"
+            data-reveal-id="ctaHeadline"
+            className="sticky top-[140px] m-0 self-start text-[56px] leading-[1.08] font-medium tracking-[-0.5px] text-white text-balance max-[900px]:static max-[900px]:text-[40px] max-[560px]:text-[32px]"
+            style={revealStyle(revealed, "ctaHeadline", reduceMotion)}
           >
-            <Marquee direction="horizontal" className="items-center gap-[76px] pr-[76px]">
-              {TOOLS.map((tool) => (
-                <Image
-                  key={tool.alt}
-                  src={tool.src}
-                  alt={tool.alt}
-                  width={tool.width}
-                  height={tool.height}
-                  className="block h-8 w-auto shrink-0 opacity-82"
-                  style={{ height: tool.height }}
-                />
-              ))}
-            </Marquee>
+            We are a focused product team between a freelancer and an agency — built for founders with a real idea
+            to ship.
+          </h2>
+
+          <div className="flex flex-col">
+            {FEATURES.map((feature, i) => (
+              <div
+                key={feature.id}
+                data-reveal="1"
+                data-reveal-id={feature.id}
+                className={`flex gap-6 py-9 ${i > 0 ? "border-t border-white/10" : ""}`}
+                style={revealStyle(revealed, feature.id, reduceMotion)}
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/14 bg-white/5 text-white/85">
+                  {FEATURE_ICONS[feature.icon]}
+                </span>
+                <div className="flex flex-col gap-2 pt-1">
+                  <h3 className="m-0 text-[19px] leading-[1.3] font-medium text-white text-balance">
+                    {feature.title}
+                  </h3>
+                  <p className="m-0 max-w-[480px] text-[14px] leading-[1.6] text-white/70">{feature.body}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

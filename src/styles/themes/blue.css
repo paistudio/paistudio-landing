@@ -17,4 +17,15 @@
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-error: #dc2626;
+
+  /* Decorative — gradient stops, placeholder fills and glass surfaces used
+   * once each as a specific effect rather than a reusable brand color, but
+   * still tokenized per the Floor rule (no literal color past this block). */
+  --color-midnight: #091c26;
+  --color-navy-deep: #13366b;
+  --color-footer-navy: #0d1c3c;
+  --color-footer-navy-mid: #0f2249;
+  --color-selection-text: #08150e;
+  --color-placeholder: #d9d7d0;
+  --color-glass-white: rgba(255, 255, 255, 0.04);
 }

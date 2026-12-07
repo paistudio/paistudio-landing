@@ -125,7 +125,7 @@ export function MegaMenu({ label, columns, panelWidthClassName, navOnLight = fal
           {columns.map((col, i) => (
             <div key={i} className="flex flex-1 flex-col gap-0.5">
               {col.title && (
-                <div className={`mb-2 px-2.5 text-[12px] font-medium tracking-[0.1em] uppercase ${titleClass}`}>
+                <div className={`mb-2 px-2.5 text-[12px] font-medium ${titleClass}`}>
                   {col.title}
                 </div>
               )}

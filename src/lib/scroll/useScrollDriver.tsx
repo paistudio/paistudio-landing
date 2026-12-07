@@ -43,6 +43,11 @@ type ScrollDriverContextValue = ScrollDriverState & {
   setPinInnerEl: (el: HTMLDivElement | null) => void;
   setTrackEl: (el: HTMLDivElement | null) => void;
   setCtaSectionEl: (el: HTMLDivElement | null) => void;
+  /** Targets a plain wrapper *inside* the backdrop div but *around* the
+   * section — see `FinalCtaFooter.tsx` for why it's neither the outer
+   * backdrop div (would get clipped along with the section, hiding it in
+   * the exact gap it exists to fill) nor the section itself (its own
+   * React-managed `style` prop fights this ref's direct DOM mutations). */
   setFooterEl: (el: HTMLDivElement | null) => void;
   setProjectCount: (n: number) => void;
   goto: (index: number) => void;
@@ -271,29 +276,50 @@ export function ScrollDriverProvider({
 
       const atHero = top < vh;
 
-      // footer "uncover": clip-path wipe (+ a small rise) synced to how far the
-      // footer has scrolled into view, so it reads as already sitting there and
-      // being progressively revealed rather than just scrolling in like any
-      // other section. Driven imperatively here (not CSS position:sticky —
-      // sticky+negative-margin on the last element of an unconstrained-height
-      // page renders permanently "stuck" from scroll position 0 in Chromium,
-      // confirmed via manual testing, so this scroll-tick-driven clip is used
-      // instead).
+      // footer "rise": a small slide-up (no clip-path) synced to how far the
+      // footer has scrolled into view, so it reads as rising into place
+      // rather than just appearing mid-scroll like any other section.
+      // Previously also carried a clip-path wipe that hid the top of the
+      // section (rounded corners included) until the scroll had resolved
+      // enough — reported as the rounded corner staying visibly "cut off"
+      // ("masih terpotong ... harusnya rounded si footer ini terlihat
+      // terus"). Dropped the clip entirely so the section (and its rounded
+      // top) is always rendered whole; the element's own z-index (set on
+      // its outer wrapper in FinalCtaFooter.tsx) keeps it layered above the
+      // section above as it rises over the tail end of that scroll range.
       if (footerElRef.current) {
         if (reduceMotionRef.current) {
-          footerElRef.current.style.clipPath = "none";
           footerElRef.current.style.transform = "none";
         } else {
           const r = footerElRef.current.getBoundingClientRect();
-          // Short, capped range so the wipe resolves quickly after the footer
-          // starts entering rather than dragging blank for most of its
-          // transit (which read as broken, not as an "uncover" effect).
           const revealDistance = vh * 0.4;
           const raw = Math.max(0, Math.min(1, (vh - r.top) / revealDistance));
           const fp = 1 - (1 - raw) * (1 - raw); // ease-out, resolves faster early
-          const clipTop = (1 - fp) * 55; // cap: always show at least the bottom 45%
-          footerElRef.current.style.clipPath = `inset(${clipTop.toFixed(2)}% 0 0 0)`;
           footerElRef.current.style.transform = `translate3d(0, ${((1 - fp) * 22).toFixed(1)}px, 0)`;
+        }
+      }
+
+      // The fixed hero/CTA background (`heroBgElRef`, z-0, painted behind
+      // every section) settles to a near-black navy for the rest of the
+      // page once the hero and CTA section are behind you (see
+      // `heroBgGradient`/`ctaBgGradient` above) — normally hidden since
+      // every later section paints an opaque background over it, but the
+      // footer's own clip-path "uncover" (just above) briefly leaves a gap
+      // where nothing has been painted yet, showing this near-black layer
+      // through as a stray dark band right above the footer's own (lighter)
+      // navy gradient ("kenapa ada black bar ... saat mau masuk ke section
+      // footer"). Fading this fixed layer's opacity out well before the
+      // footer reaches that gap — rather than chasing the CTA/work-gallery
+      // color math further — removes the seam regardless of whatever color
+      // it's currently settled on.
+      if (heroBgElRef.current && footerElRef.current) {
+        if (reduceMotionRef.current) {
+          const r = footerElRef.current.getBoundingClientRect();
+          heroBgElRef.current.style.opacity = r.top < vh * 1.3 ? "0" : "1";
+        } else {
+          const r = footerElRef.current.getBoundingClientRect();
+          const fadeRaw = Math.max(0, Math.min(1, (vh * 1.3 - r.top) / (vh * 0.6)));
+          heroBgElRef.current.style.opacity = (1 - fadeRaw).toFixed(3);
         }
       }
 
@@ -343,9 +369,51 @@ export function ScrollDriverProvider({
     window.addEventListener("resize", scheduleUpdate);
     update();
 
+    // Snap-to-slide for the pinned horizontal work gallery: once the user
+    // stops scrolling partway between two project slides ("nanggung di
+    // tengah" — stuck mid-transition, text/gallery half off to one side
+    // instead of resting at either slide), auto-smooth-scroll to whichever
+    // slide boundary is nearest, on request. Debounced on scroll-idle
+    // (rather than reacting to every scroll tick) so it never fights an
+    // in-progress scroll/trackpad gesture — it only fires once motion has
+    // actually stopped. `isSnappingRef` suppresses re-triggering while that
+    // corrective smooth-scroll is itself still playing out (it emits its
+    // own scroll events).
+    let snapTimeout: number | null = null;
+    let isSnapping = false;
+    const maybeSnapToSlide = () => {
+      if (isSnapping || reduceMotionRef.current) return;
+      const n = projectCountRef.current;
+      if (!pinElRef.current || n < 2) return;
+      const vh = window.innerHeight || 1;
+      const travel = (n - 1) * vh;
+      const pinTop = pinElRef.current.getBoundingClientRect().top;
+      // Outside the pinned range entirely (not yet reached, or already
+      // scrolled past) — nothing to snap.
+      if (pinTop > 0 || pinTop < -travel) return;
+      const progress = Math.max(0, Math.min(1, -pinTop / travel));
+      const nearest = Math.round(progress * (n - 1));
+      const deltaPx = Math.abs(nearest - progress * (n - 1)) * vh;
+      if (deltaPx < 2) return; // already resting at a slide
+      const documentTop = pinTop + (window.scrollY || window.pageYOffset || 0);
+      isSnapping = true;
+      window.scrollTo({ top: documentTop + nearest * vh, behavior: "smooth" });
+      window.setTimeout(() => {
+        isSnapping = false;
+      }, 700);
+    };
+    const scheduleSnapCheck = () => {
+      if (isSnapping) return;
+      if (snapTimeout) window.clearTimeout(snapTimeout);
+      snapTimeout = window.setTimeout(maybeSnapToSlide, 100);
+    };
+    window.addEventListener("scroll", scheduleSnapCheck, { passive: true });
+
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("scroll", scheduleSnapCheck);
+      if (snapTimeout) window.clearTimeout(snapTimeout);
     };
   }, []);
 

@@ -54,7 +54,7 @@ export function Testimonials() {
               strokeLinejoin="round"
             />
           </svg>
-          <span className="text-[12px] font-medium tracking-[0.1em] uppercase">WHAT CLIENTS SAY</span>
+          <span className="text-[12px] font-medium">What clients say</span>
         </div>
 
         <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -67,13 +67,15 @@ export function Testimonials() {
           data-reveal-id="testimonialsWrap"
           className="w-full overflow-hidden"
           style={{
-            maskImage: "linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%)",
-            WebkitMaskImage: "linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%)",
+            maskImage:
+              "linear-gradient(90deg, transparent 0, var(--color-ink) 14%, var(--color-ink) 86%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(90deg, transparent 0, var(--color-ink) 14%, var(--color-ink) 86%, transparent 100%)",
             ...revealStyle(revealed, "testimonialsWrap", reduceMotion),
           }}
         >
           <div
-            className="flex items-stretch gap-10 transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="flex items-stretch gap-10 transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
             style={{ transform: `translateX(${tOffset}px)` }}
           >
             {TESTIMONIALS.map((t, i) => {
@@ -88,7 +90,7 @@ export function Testimonials() {
                   aria-current={isActive}
                   aria-label={`Show testimonial from ${t.name}`}
                   onClick={() => setActive(i)}
-                  className="pai-testimonial-slide box-border flex flex-col items-center text-center transition-[opacity,transform] duration-[600ms] max-[560px]:px-3"
+                  className="pai-testimonial-slide box-border flex flex-col items-center text-center transition-[opacity,transform] duration-[600ms] motion-reduce:transition-none max-[560px]:px-3"
                   style={{
                     flex: "0 0 min(640px,88vw)",
                     padding: "0 24px",
@@ -122,7 +124,7 @@ export function Testimonials() {
                     </span>
                   )}
                   <div className="mt-1.5 text-[14px] font-semibold text-text">{t.name}</div>
-                  <div className="mt-[5px] text-[12px] tracking-[0.04em] text-muted">{t.role}</div>
+                  <div className="mt-[5px] text-[12px] text-muted">{t.role}</div>
                 </button>
               );
             })}

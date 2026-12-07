@@ -33,7 +33,7 @@ type NavProps = {
 };
 
 export function Nav({ theme = "dark", chromeVariant = "v1" }: NavProps) {
-  const { navOnLight, atHero, gotoId } = useScrollDriver();
+  const { navOnLight, atHero } = useScrollDriver();
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -157,16 +157,6 @@ export function Nav({ theme = "dark", chromeVariant = "v1" }: NavProps) {
               { title: "How We Build It", links: BUILD_MENU.howWeBuildIt },
             ]}
           />
-          <a
-            href="#pricing"
-            onClick={(e) => {
-              e.preventDefault();
-              gotoId("pricing");
-            }}
-            className={`cursor-pointer rounded-full px-[18px] py-2 transition-[background-color] duration-150 ${pillLinkHoverClass}`}
-          >
-            Pricing
-          </a>
           <MegaMenu
             label="Resources"
             navOnLight={navOnLight}
@@ -190,7 +180,7 @@ export function Nav({ theme = "dark", chromeVariant = "v1" }: NavProps) {
           </div>
           <button
             type="button"
-            className={`hidden items-center justify-center rounded-full p-2.5 backdrop-blur-lg backdrop-saturate-150 transition-colors duration-150 max-[900px]:flex ${hamburgerBgClass} ${hamburgerTextClass}`}
+            className={`hidden items-center justify-center rounded-full p-[13px] backdrop-blur-lg backdrop-saturate-150 transition-colors duration-150 max-[900px]:flex ${hamburgerBgClass} ${hamburgerTextClass}`}
             aria-label="Open menu"
             aria-haspopup="true"
             aria-expanded={mobileOpen}

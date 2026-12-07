@@ -1,19 +1,18 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { useScrollDriver } from "@/lib/scroll/useScrollDriver";
 
 type FooterUncoverProps = {
   children: ReactNode;
 };
 
 /**
- * Registers its child (the footer) with the scroll driver, which applies a
- * clip-path wipe + a small rise (see useScrollDriver.tsx) synced to how far
- * the footer has scrolled into view — makes it read as already sitting
- * there, progressively uncovered, rather than just scrolling in.
+ * Plain pass-through. Used to wrap `<FinalCtaFooter />` across every page
+ * so it reads as "the footer gets an uncover effect" at each call site —
+ * but `FinalCtaFooter` registers itself with the scroll driver directly
+ * (see its own doc comment for why: a `cloneElement(children, { ref })`
+ * injected from here never actually attached). Kept as a no-op rather than
+ * removed outright so the ~19 existing `<FooterUncover><FinalCtaFooter />
+ * </FooterUncover>` call sites don't all need editing.
  */
 export function FooterUncover({ children }: FooterUncoverProps) {
-  const { setFooterEl } = useScrollDriver();
-  return <div ref={setFooterEl}>{children}</div>;
+  return <>{children}</>;
 }

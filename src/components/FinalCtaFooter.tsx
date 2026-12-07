@@ -44,9 +44,31 @@ const SOCIAL_ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
-/** No props — see the backdrop color history below for why. */
+/**
+ * No props — see the backdrop color history below for why.
+ *
+ * Registers a plain wrapper around the `<section>` with the scroll driver
+ * itself (`setFooterEl`) — not via a ref forwarded in from `FooterUncover`
+ * (a `cloneElement(children, { ref })` across that boundary silently never
+ * attached; this component already calls `useScrollDriver()` for other
+ * needs, so it registers directly instead). That wrapper is neither the
+ * outer backdrop div nor the `<section>` itself:
+ * - Not the outer backdrop div — the scroll driver attaches the
+ *   scroll-driven "uncover" clip-path/transform to whatever element holds
+ *   this ref, and that backdrop div exists specifically to show through in
+ *   the gaps that clip-path leaves, so it must stay outside the clipped
+ *   element (was previously clipped together, which showed the page's
+ *   fixed dark background through instead of this white backdrop —
+ *   "kenapa ada black bar ... saat mau masuk ke section footer").
+ * - Not the section itself — it already carries its own React-managed
+ *   `style` (the `fadeStyle`/`revealStyle` reveal animation below); React
+ *   resets an element's whole `style` attribute to match that on every
+ *   re-render, which would wipe the scroll driver's own direct
+ *   `style.clipPath`/`style.transform` writes each time `revealed` changed
+ *   elsewhere on the page.
+ */
 export function FinalCtaFooter() {
-  const { revealed, gotoId } = useScrollDriver();
+  const { revealed, gotoId, setFooterEl } = useScrollDriver();
   const reduceMotion = useReduceMotion();
 
   return (
@@ -68,18 +90,25 @@ export function FinalCtaFooter() {
     // disappear entirely, since there was no longer any contrast to
     // reveal the curve. `bg-white` reveals the curve clearly against the
     // section's own dark gradient on every page.)
-    <div className="relative overflow-hidden bg-white">
+    // `relative z-20`: stacks above the section before it (Testimonials,
+    // a normal `z-1` in-flow section) so the small scroll-driven rise below
+    // reads as this whole panel — rounded corners included — sliding up
+    // and over it, instead of the panel rising from *underneath* the
+    // previous section's trailing edge.
+    <div className="relative z-20 overflow-hidden bg-white">
       <div
         className="pointer-events-none absolute top-[-6%] left-1/2 z-0 h-[62%] w-[95%] -translate-x-1/2 blur-[26px]"
         style={{ background: "radial-gradient(50% 50% at 50% 28%, rgba(74,140,215,0.18), transparent 70%)" }}
       />
+      <div ref={setFooterEl}>
       <section
         id="contact"
         data-reveal="1"
         data-reveal-id="finalSection"
         className="relative z-1 overflow-hidden rounded-t-[56px] pt-[120px]"
         style={{
-          background: "linear-gradient(180deg, #0d1c3c, #0f2249, #13366B, #1E90FF)",
+          background:
+            "linear-gradient(180deg, var(--color-footer-navy), var(--color-footer-navy-mid), var(--color-navy-deep), var(--color-brand))",
           ...fadeStyle(revealed, "finalSection", reduceMotion),
         }}
       >
@@ -95,9 +124,7 @@ export function FinalCtaFooter() {
                   strokeLinejoin="round"
                 />
               </svg>
-              <span className="text-[12px] font-medium tracking-[0.1em] text-white/85 uppercase">
-                Let&apos;s Get In Touch
-              </span>
+              <span className="text-[12px] font-medium text-white/85">Let&apos;s get in touch</span>
             </div>
             <h2 className="pai-final-h2 m-0 text-[88px] leading-[1.08] font-bold tracking-[-0.4px] text-white text-balance max-[900px]:text-[50px] max-[560px]:text-[36px]">
               Not sure where to start?
@@ -207,6 +234,7 @@ export function FinalCtaFooter() {
           </div>
         </div>
       </section>
+      </div>
     </div>
   );
 }

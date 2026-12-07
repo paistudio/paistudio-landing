@@ -69,7 +69,7 @@ export function MobileNav({ open, onClose, theme = "dark" }: MobileNavProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className={`absolute top-0 right-0 flex h-full w-[86vw] max-w-[360px] flex-col gap-2 overflow-y-auto border-l p-6 pt-8 backdrop-blur-2xl backdrop-saturate-150 transition-transform duration-300 ${panelClass}`}
+        className={`absolute top-0 right-0 flex h-full w-[86vw] max-w-[360px] flex-col gap-2 overflow-y-auto border-l p-6 pt-8 backdrop-blur-2xl backdrop-saturate-150 transition-transform duration-300 motion-reduce:transition-none ${panelClass}`}
         style={{ transform: open ? "translateX(0)" : "translateX(100%)" }}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -138,18 +138,8 @@ export function MobileNav({ open, onClose, theme = "dark" }: MobileNavProps) {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => go("pricing")}
-          className={`rounded-2xl px-3 py-3 text-left text-[16px] transition-colors ${itemHoverClass}`}
-        >
-          Pricing
-        </button>
-
         <div className="flex flex-col gap-0.5">
-          <span className={`px-3 pt-2 text-[12px] font-medium tracking-[0.1em] uppercase ${resourcesLabelClass}`}>
-            Resources
-          </span>
+          <span className={`px-3 pt-2 text-[12px] font-medium ${resourcesLabelClass}`}>Resources</span>
           {RESOURCES_MENU.map((link) => {
             const isExternal = link.href.startsWith("http");
             return (

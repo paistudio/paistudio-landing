@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export function Hero() {
   return (
-    <section className="relative z-1 flex min-h-screen flex-col items-center justify-end gap-12 overflow-visible pt-[148px] [scroll-snap-align:start]">
+    <section className="relative z-1 flex min-h-dvh flex-col items-center justify-end gap-12 overflow-visible pt-[148px] [scroll-snap-align:start]">
       <div
         data-fade="1"
         data-para="0.08"
@@ -30,7 +30,7 @@ export function Hero() {
                 className="block h-[22px] w-auto opacity-85 brightness-0 invert"
               />
             </div>
-            <div className="text-[12px] font-normal tracking-[0.1em] text-white/78">TOP RATED+ ON UPWORK</div>
+            <div className="text-[12px] font-normal text-white/78">Top Rated+ on Upwork</div>
           </div>
           <div className="flex-1 border-l border-white/18 px-[34px] max-[900px]:flex-[1_1_45%] max-[900px]:border-l-0 max-[900px]:px-4 max-[900px]:pb-4 max-[560px]:flex-[1_1_100%] max-[560px]:border-l-0 max-[560px]:px-0 max-[560px]:pb-4">
             <div className="mb-[9px] flex h-[30px] items-center">
@@ -42,15 +42,15 @@ export function Hero() {
                 className="block h-[22px] w-auto opacity-85 brightness-0 invert"
               />
             </div>
-            <div className="text-[12px] font-normal tracking-[0.1em] text-white/78">VERIFIED BUBBLE.IO AGENCY</div>
+            <div className="text-[12px] font-normal text-white/78">Verified Bubble.io agency</div>
           </div>
           <div className="flex-1 border-l border-white/18 px-[34px] max-[900px]:flex-[1_1_45%] max-[900px]:border-l-0 max-[900px]:px-4 max-[900px]:pb-4 max-[560px]:flex-[1_1_100%] max-[560px]:border-l-0 max-[560px]:px-0 max-[560px]:pb-4">
             <div className="mb-[9px] flex h-[30px] items-center text-[18px] font-semibold text-white">2 weeks</div>
-            <div className="text-[12px] font-normal tracking-[0.1em] text-white/78">AVG. FIRST RELEASE</div>
+            <div className="text-[12px] font-normal text-white/78">Avg. first release</div>
           </div>
           <div className="flex-1 border-l border-white/18 pl-[34px] max-[900px]:flex-[1_1_45%] max-[900px]:border-l-0 max-[900px]:px-4 max-[900px]:pb-4 max-[560px]:flex-[1_1_100%] max-[560px]:border-l-0 max-[560px]:px-0 max-[560px]:pb-4">
             <div className="mb-[9px] flex h-[30px] items-center text-[18px] font-semibold text-white uppercase">50+</div>
-            <div className="text-[12px] font-normal tracking-[0.1em] text-white/78">PROJECTS COMPLETED</div>
+            <div className="text-[12px] font-normal text-white/78">Projects completed</div>
           </div>
         </div>
       </div>

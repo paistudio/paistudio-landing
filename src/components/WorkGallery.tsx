@@ -57,17 +57,16 @@ const PROJECT_CMS_CATEGORY: Record<string, ProjectCategory> = {
  * `aspect-ratio` is set from the loaded `<img>`'s own
  * `naturalWidth`/`naturalHeight` rather than a fixed ratio, so the tile's
  * height matches the actual screenshot instead of cropping it to fit a
- * box shape that doesn't match. `rounded-[32px]` + `overflow-hidden`
- * (added on follow-up request, "put rounded corner in all images in
- * workgallery section") — same radius the placeholder tiles already use,
- * so real and placeholder tiles read as one consistent set again even
- * without the rest of the old container (border/background/padding). */
+ * box shape that doesn't match. `rounded-[8px]` + `overflow-hidden` (radius
+ * reduced from an earlier, much rounder `32px` on request, "kurangi rounded
+ * card preview screenshot") — same radius the placeholder tiles use below,
+ * so real and placeholder tiles read as one consistent set. */
 function GalleryTile({ label, src, alt }: { label: string; src?: string; alt?: string }) {
   const [aspectRatio, setAspectRatio] = useState(FALLBACK_ASPECT_RATIO);
 
   if (src) {
     return (
-      <div className="relative mb-[18px] w-full overflow-hidden rounded-[16px]" style={{ aspectRatio }}>
+      <div className="relative mb-[18px] w-full overflow-hidden rounded-[8px]" style={{ aspectRatio }}>
         <Image
           src={src}
           alt={alt ?? ""}
@@ -86,12 +85,12 @@ function GalleryTile({ label, src, alt }: { label: string; src?: string; alt?: s
   }
 
   return (
-    <div className="mb-[18px] overflow-hidden rounded-[16px] border border-black/8">
+    <div className="mb-[18px] overflow-hidden rounded-[8px] border border-black/8">
       <div
-        className="flex items-center justify-center bg-[#d9d7d0] bg-cover bg-center"
+        className="flex items-center justify-center bg-placeholder bg-cover bg-center"
         style={{ aspectRatio: "16 / 10" }}
       >
-        <span className="text-[12px] tracking-[0.1em] text-muted">{label}</span>
+        <span className="text-[12px] text-muted">{label}</span>
       </div>
     </div>
   );
@@ -157,22 +156,10 @@ export function WorkGallery({ bgHex = WORK_BG_HEX, lightBg = false, showBrandLog
                   className={`pai-work-copy pai-armed${i === activeProject ? " pai-play" : ""} flex h-full flex-col justify-center`}
                   style={{ animation: "paiCardIn 0.9s cubic-bezier(0.22,1,0.36,1) both" }}
                 >
-                  <div className="mb-3.5 flex items-center gap-1.5">
-                    <svg width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true" className="shrink-0">
-                      <path
-                        d="M2 8L8 2M8 2H3M8 2V7"
-                        stroke="#ffffff"
-                        strokeWidth="1.3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <span className={`text-[12px] font-medium tracking-[0.1em] uppercase text-white`}>Our Work</span>
-                  </div>
                   <h2 className="pai-work-h2 m-0 mb-4 text-[70px] leading-[1.04] font-bold tracking-[-0.56px] text-white max-[560px]:text-[32px]">
                     {project.name}
                   </h2>
-                  <p className="m-0 mb-6 max-w-[500px] text-[18px] leading-[1.4] font-medium text-[#f1f1f1]">
+                  <p className="m-0 mb-6 max-w-[500px] text-[18px] leading-[1.4] font-medium text-cream">
                     {project.desc}
                   </p>
                   <div className="mb-6 max-w-[500px] pt-5">
@@ -202,8 +189,10 @@ export function WorkGallery({ bgHex = WORK_BG_HEX, lightBg = false, showBrandLog
                   className="pai-work-gallery relative h-[88vh] overflow-hidden max-[900px]:h-[44vh]"
                   style={{
                     animation: "paiCardIn 0.9s cubic-bezier(0.22,1,0.36,1) both",
-                    maskImage: "linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%)",
-                    WebkitMaskImage: "linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%)",
+                    maskImage:
+                      "linear-gradient(180deg, transparent 0, var(--color-ink) 6%, var(--color-ink) 94%, transparent 100%)",
+                    WebkitMaskImage:
+                      "linear-gradient(180deg, transparent 0, var(--color-ink) 6%, var(--color-ink) 94%, transparent 100%)",
                   }}
                 >
                   <Marquee direction="vertical" pauseOnHover className="absolute top-0 right-0 left-0">

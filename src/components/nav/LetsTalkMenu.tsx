@@ -151,7 +151,7 @@ export function LetsTalkMenu({ variant, align, navOnLight = false, chromeVariant
         aria-expanded={open}
         onFocus={() => setOpen(true)}
         onClick={() => setOpen((v) => !v)}
-        className={`flex cursor-pointer items-center gap-3 rounded-full backdrop-blur-lg backdrop-saturate-150 transition-[background-color] duration-150 ${triggerClass} ${
+        className={`flex cursor-pointer items-center gap-3 rounded-full backdrop-blur-lg backdrop-saturate-150 transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 active:scale-[0.97] ${triggerClass} ${
           variant === "nav"
             ? "py-2 pr-4 pl-2 max-[560px]:py-[5px] max-[560px]:pr-3 max-[560px]:pl-[5px]"
             : "py-2 pr-5 pl-2"
