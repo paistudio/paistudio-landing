@@ -152,7 +152,7 @@ function HeroCardContent({ card }: { card: HeroCard }) {
 function HeroMarqueeTile({ src, alt }: HeroImage) {
   const [aspectRatio, setAspectRatio] = useState(16 / 10);
   return (
-    <div className="relative h-full shrink-0 overflow-hidden rounded-[16px] bg-[#d9d7d0]" style={{ aspectRatio }}>
+    <div className="relative h-full shrink-0 overflow-hidden rounded-[16px]" style={{ aspectRatio }}>
       <Image
         src={src}
         alt={alt}
